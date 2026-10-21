@@ -1,45 +1,33 @@
-# Jokismartt · Editorial Website
+# JOKI SMART | Website Resmi (Biru-Hijau)
 
-Website portofolio statis berbasis HTML, CSS dan Vanilla JavaScript, tanpa database.
+Versi siap unggah ke GitHub / Vercel. HTML + CSS + JavaScript, tanpa database.
 
-## Struktur
+## File dan folder
+- `index.html`: seluruh halaman termasuk logo, layanan, portofolio, dokumentasi, form konsultasi, dan SEO
+- `styles.css`: desain editorial responsif dan transisi halus
+- `app.js`: menu HP, galeri, filter portofolio dan form WhatsApp
+- `assets/jokismartt-logo.png`: logo asli pengguna, versi transparan
+- `assets/jokismartt-logo-white.png`: logo footer di latar gelap
+- `assets/portfolio/`: dokumentasi kerja nyata
+- `assets/testimonials/`: arsip komunikasi dan bukti pembayaran yang sudah disensor pada versi sebelumnya
+- `vercel.json`: konfigurasi hosting Vercel
 
-- `index.html`: Konten, metadata SEO, galeri dan formulir
-- `styles.css`: Desain responsif, palet dan animasi hover
-- `app.js`: Menu, filter portofolio, pembesaran gambar, dan penyusunan pesan WhatsApp
-- `assets/portfolio/`: Screenshot pekerjaan terpilih
-- `assets/testimonials/`: Dokumentasi percakapan serta transaksi yang sebelumnya sudah disamarkan
-- `assets/og-cover.png`: Gambar berbagi media sosial
-- `vercel.json`: Pengaturan Vercel dan header dasar
+## Update website yang SUDAH online di Vercel
+1. Ekstrak ZIP ini.
+2. Buka repository GitHub yang terhubung ke project Vercel lama.
+3. Unggah SELURUH ISI folder ini (semua file dan folder `assets`) ke root repository, bukan ZIP-nya dan bukan folder induk tambahan.
+4. GitHub akan memperbarui file di jalur sama. Pilih `Commit changes` pada branch yang digunakan Vercel.
+5. Buka Vercel > Project > Deployments, pastikan deployment terbaru berstatus Ready.
+6. Refresh website dengan Ctrl+F5 agar cache lama dibersihkan.
 
-## Publikasi di Vercel
+CATATAN: Github tidak otomatis menghapus file lama yang hilang pada revisi, hapus file usang bila perlu. Jangan unggah ZIP sumber asli bukti transfer/testimoni karena berpotensi berisi data pribadi.
 
-1. Ekstrak ZIP dan masuk ke folder `Jokismartt-Editorial`.
-2. Unggah SEMUA isinya ke root repository GitHub, termasuk `assets/`, bukan ZIP atau `index.html` saja.
-3. Buka vercel.com/new lalu **Import** repository.
-4. Framework Preset: **Other**. Build command kosong. Output directory `.` jika diminta.
-5. Deploy. Website tidak memerlukan environment variable ataupun database.
+## Kontak
+- WhatsApp `082285150571` (`6282285150571`)
+- Instagram `@jokismartt23`
 
-## Menjalankan lokal
-
-Buka `index.html` melalui browser, atau dari folder proyek jalankan `python -m http.server 8000` lalu buka `http://localhost:8000/`.
-
-## Pengaturan kontak
-
-WhatsApp: `6282285150571` dan Instagram: `jokismartt23`. Jika berubah, ubah URL di `index.html` serta konstanta `CONTACT` di `app.js`.
-
-## Pengaturan SEO
-
-**PENTING**: Setelah mempunyai domain publik, tambahkan `<link rel="canonical" href="https://domain-anda.example/">` ke `<head>` menggunakan alamat asli milik Anda. Ubah `og:image` menjadi URL absolut dari gambar `assets/og-cover.png`. Belum ada canonical agar tidak mengarahkan mesin pencari ke domain contoh.
-
-## Privasi & integritas
-
-Cuplikan testimoni dan bukti transaksi berasal dari arsip yang sudah disensor pada proyek sebelumnya. Periksa kembali setiap gambar sebelum website dibuka untuk publik. Jangan unggah ZIP asli percakapan atau transaksi pelanggan ke repository publik. Form order tidak mengirim data ke server. Pengunjung meninjau pesan di WhatsApp sebelum mengirimnya.
-
-## Catatan
-
-Tidak ada angka proyek/pelanggan, rating, atau kutipan yang dibuat-buat. Portofolio menggunakan gambar lokal dari arsip dan bisa dibuka dalam galeri.
-
-
-## Tema warna revisi
-Tema Bright Blue & Green mengikuti referensi pengguna: hero biru #0C7FE8, navigasi putih, CTA hijau #44D75D, latar konten putih dan biru muda. Seluruh interaksi dan struktur konten tetap sama.
+## Catatan penting
+- Website memakai screenshot yang sudah disiapkan dan disamarkan pada proyek sebelumnya. Tinjau kembali sebelum membuka repository ke publik.
+- Form tidak menyimpan data, hanya membuat pesan WhatsApp di browser pelanggan.
+- Alamat website/domain belum dipatok sehingga tidak mengklaim domain yang belum dimiliki.
+- FAQ dan layanan bisa diperbarui dengan mengedit teks di index.html.
