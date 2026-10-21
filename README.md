@@ -1,48 +1,45 @@
-# JokiSmart | Website siap Vercel
+# Jokismartt · Editorial Website
 
-Website statis **JokiSmart** menggunakan HTML, CSS, dan JavaScript. Tidak ada database, login, backend, maupun dependensi NPM.
+Website portofolio statis berbasis HTML, CSS dan Vanilla JavaScript, tanpa database.
 
-## Fitur
-- Desain desktop dan mobile yang responsif, transisi UI/UX, navigasi sticky, menu ponsel.
-- Tombol WhatsApp dan Instagram yang langsung membuka kontak resmi.
-- Formulir order otomatis membuat pesan WhatsApp dari data yang diisi, tanpa menyimpan data di server.
-- Portofolio dari gambar asli yang disediakan, filter jenis hasil, tombol tampilkan lainnya, pratinjau gambar.
-- Testimoni berupa potongan chat asli yang dipilih untuk menjaga privasi; bukti transfer telah diburamkan secara permanen dan diberi watermark JOKI SMART pada tampilannya.
-- FAQ interaktif, SEO dasar, pratinjau sosial Open Graph, dan aksesibilitas dasar.
+## Struktur
 
-## Deploy ke Vercel
+- `index.html`: Konten, metadata SEO, galeri dan formulir
+- `styles.css`: Desain responsif, palet dan animasi hover
+- `app.js`: Menu, filter portofolio, pembesaran gambar, dan penyusunan pesan WhatsApp
+- `assets/portfolio/`: Screenshot pekerjaan terpilih
+- `assets/testimonials/`: Dokumentasi percakapan serta transaksi yang sebelumnya sudah disamarkan
+- `assets/og-cover.png`: Gambar berbagi media sosial
+- `vercel.json`: Pengaturan Vercel dan header dasar
 
-1. Ekstrak file ZIP dan unggah isi folder `JokiSmart-Web` ke repositori GitHub baru (atau gunakan folder proyek ini langsung di Vercel CLI).
-2. Masuk ke [vercel.com/new](https://vercel.com/new) dan **Import Git Repository**.
-3. Pada **Framework Preset**, pilih **Other**. **Root Directory** arahkan ke folder yang berisi `index.html`, `app.js`, dan `styles.css`.
-4. Biarkan **Build Command** kosong, **Output Directory** kosong/default. Klik **Deploy**.
-5. Website langsung aktif di alamat `.vercel.app`.
+## Publikasi di Vercel
 
-Alternatif: pakai Vercel CLI pada direktori ini (`npx vercel --prod`) dan ikuti instruksinya. Tidak memerlukan `.env`.
+1. Ekstrak ZIP dan masuk ke folder `Jokismartt-Editorial`.
+2. Unggah SEMUA isinya ke root repository GitHub, termasuk `assets/`, bukan ZIP atau `index.html` saja.
+3. Buka vercel.com/new lalu **Import** repository.
+4. Framework Preset: **Other**. Build command kosong. Output directory `.` jika diminta.
+5. Deploy. Website tidak memerlukan environment variable ataupun database.
 
-## Menjalankan secara lokal
+## Menjalankan lokal
 
-Gunakan server statis lokal di folder ini, contohnya:
+Buka `index.html` melalui browser, atau dari folder proyek jalankan `python -m http.server 8000` lalu buka `http://localhost:8000/`.
 
-```bash
-python -m http.server 8000
-```
+## Pengaturan kontak
 
-Lalu buka `http://localhost:8000`. Anda juga dapat membuka `index.html` secara langsung, tetapi server lokal lebih konsisten.
+WhatsApp: `6282285150571` dan Instagram: `jokismartt23`. Jika berubah, ubah URL di `index.html` serta konstanta `CONTACT` di `app.js`.
 
-## Mengedit konten
+## Pengaturan SEO
 
-- Nomor WhatsApp saat ini: **082285150571** (format link: `6282285150571`).
-- Instagram: **@jokismartt23**.
-- Ubah tulisan halaman di `index.html`.
-- Ubah daftar portofolio/testimoni di awal `app.js` dan gambar di folder `assets`.
-- Ubah warna dan desain di `styles.css`.
-- Semua file gambar yang tampil di website sudah berupa **versi publik yang telah dipilih/diredaksi**, bukan file unggahan mentah.
+**PENTING**: Setelah mempunyai domain publik, tambahkan `<link rel="canonical" href="https://domain-anda.example/">` ke `<head>` menggunakan alamat asli milik Anda. Ubah `og:image` menjadi URL absolut dari gambar `assets/og-cover.png`. Belum ada canonical agar tidak mengarahkan mesin pencari ke domain contoh.
 
-## Penting tentang privasi
+## Privasi & integritas
 
-Berkas asli dari pelanggan tidak dimasukkan ke paket website. Bukti transaksi diburamkan secara permanen dan hanya cuplikan percakapan aman yang digunakan. Untuk unggahan baru, periksa kembali nama, nomor telepon, rekening, NIM, QR pembayaran, nomor referensi, dan detail lain sebelum dipublikasikan.
+Cuplikan testimoni dan bukti transaksi berasal dari arsip yang sudah disensor pada proyek sebelumnya. Periksa kembali setiap gambar sebelum website dibuka untuk publik. Jangan unggah ZIP asli percakapan atau transaksi pelanggan ke repository publik. Form order tidak mengirim data ke server. Pengunjung meninjau pesan di WhatsApp sebelum mengirimnya.
 
-## Keterbatasan
+## Catatan
 
-Website ini **tidak menyimpan pesanan**. Saat pengguna mengirim formulir, browser membuka chat WhatsApp dengan pesan siap kirim. File tugas dikirim pengguna secara langsung melalui WhatsApp.
+Tidak ada angka proyek/pelanggan, rating, atau kutipan yang dibuat-buat. Portofolio menggunakan gambar lokal dari arsip dan bisa dibuka dalam galeri.
+
+
+## Tema warna revisi
+Tema Bright Blue & Green mengikuti referensi pengguna: hero biru #0C7FE8, navigasi putih, CTA hijau #44D75D, latar konten putih dan biru muda. Seluruh interaksi dan struktur konten tetap sama.
