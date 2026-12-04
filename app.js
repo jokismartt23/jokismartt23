@@ -95,3 +95,26 @@ orderForm.addEventListener('submit', event => {
 });
 
 document.getElementById('currentYear').textContent = String(new Date().getFullYear());
+
+
+// Gentle scroll reveal for key sections; content stays visible if unsupported.
+if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const revealTargets = document.querySelectorAll(
+    '.service-section, .portfolio-section, .evidence-section, .process-section, .about-section, .faq-section, .contact-section'
+  );
+  if (revealTargets.length) {
+    document.documentElement.classList.add('has-reveal');
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -35px 0px' });
+    revealTargets.forEach(section => {
+      section.classList.add('reveal-on-scroll');
+      revealObserver.observe(section);
+    });
+  }
+}
