@@ -1,120 +1,234 @@
 'use strict';
-
-// Jokismartt: static interactions. No external database or API requests.
-const CONTACT = '6282285150571';
-const nav = document.getElementById('navigation');
-const menuToggle = document.getElementById('menuToggle');
-const filterButtons = [...document.querySelectorAll('[data-filter]')];
-const workCards = [...document.querySelectorAll('.work-card')];
-const lightbox = document.getElementById('lightbox');
-const lightboxClose = document.getElementById('lightboxClose');
-const lightboxImage = document.getElementById('lightboxImage');
-const lightboxTitle = document.getElementById('lightboxTitle');
-const lightboxCategory = document.getElementById('lightboxCategory');
-const lightboxDirect = document.getElementById('lightboxDirect');
-let previousFocus = null;
-
-function closeMenu() {
-  nav.classList.remove('is-open');
-  menuToggle.setAttribute('aria-expanded', 'false');
-  menuToggle.setAttribute('aria-label', 'Buka menu');
-}
-menuToggle.addEventListener('click', () => {
-  const willOpen = !nav.classList.contains('is-open');
-  nav.classList.toggle('is-open', willOpen);
-  menuToggle.setAttribute('aria-expanded', String(willOpen));
-  menuToggle.setAttribute('aria-label', willOpen ? 'Tutup menu' : 'Buka menu');
-});
-nav.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
-document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
-
-// Filter only changes the visible cards, without changing the original image assets.
-filterButtons.forEach(button => {
-  button.addEventListener('click', () => {
-    const category = button.dataset.filter;
-    filterButtons.forEach(filter => {
-      const active = filter === button;
-      filter.classList.toggle('is-active', active);
-      filter.setAttribute('aria-pressed', String(active));
-    });
-    let count = 0;
-    workCards.forEach(card => {
-      const visible = category === 'all' || card.dataset.category === category;
-      card.hidden = !visible;
-      if (visible) count += 1;
-    });
-    document.getElementById('filterStatus').textContent = `${count} pekerjaan ditampilkan.`;
-  });
-});
-
-// Accessible image viewer. Assets are local and already privacy-redacted.
-function openLightbox(trigger) {
-  previousFocus = document.activeElement;
-  lightboxImage.src = trigger.dataset.img;
-  lightboxTitle.textContent = trigger.dataset.title || 'Dokumentasi Jokismartt';
-  lightboxCategory.textContent = trigger.dataset.categoryLabel || 'DOKUMENTASI';
-  lightboxDirect.href = trigger.dataset.img;
-  lightboxImage.alt = trigger.querySelector('img')?.alt || 'Dokumentasi Jokismartt';
-  if (typeof lightbox.showModal === 'function') lightbox.showModal();
-}
-document.querySelectorAll('[data-img]').forEach(el => el.addEventListener('click', () => openLightbox(el)));
-lightboxClose.addEventListener('click', () => lightbox.close());
-lightbox.addEventListener('click', event => { if (event.target === lightbox) lightbox.close(); });
-lightbox.addEventListener('close', () => previousFocus?.focus?.());
-
-// Composer: content goes only to the visitor's WhatsApp client.
-// Nothing is persisted or submitted to a website backend.
-const orderForm = document.getElementById('orderForm');
-const deadlineInput = document.getElementById('orderDeadline');
-const today = new Date();
-const localDate = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
-deadlineInput.min = localDate;
-orderForm.addEventListener('submit', event => {
-  event.preventDefault();
-  if (!orderForm.reportValidity()) return;
-  const name = document.getElementById('orderName').value.trim();
-  const service = document.getElementById('orderService').value;
-  const details = document.getElementById('orderDetails').value.trim();
-  const deadline = deadlineInput.value;
-  if (!name || !service || details.length < 15) return;
-  const lines = [
-    'Halo Jokismartt, saya ingin konsultasi.',
-    '',
-    `Nama: ${name}`,
-    `Layanan: ${service}`,
-    `Tenggat: ${deadline ? deadline.split('-').reverse().join('/') : 'Belum ditentukan'}`,
-    '',
-    'Ringkasan kebutuhan:',
-    details,
-    '',
-    'Mohon info ketersediaan dan estimasi biayanya. Terima kasih.'
-  ];
-  const url = `https://wa.me/${CONTACT}?text=${encodeURIComponent(lines.join('\n'))}`;
-  // Same-tab navigation avoids browsers blocking the consultation link.
-  window.location.assign(url);
-});
-
-document.getElementById('currentYear').textContent = String(new Date().getFullYear());
-
-
-// Gentle scroll reveal for key sections; content stays visible if unsupported.
-if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const revealTargets = document.querySelectorAll(
-    '.service-section, .portfolio-section, .evidence-section, .process-section, .about-section, .faq-section, .contact-section'
-  );
-  if (revealTargets.length) {
-    document.documentElement.classList.add('has-reveal');
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -35px 0px' });
-    revealTargets.forEach(section => {
-      section.classList.add('reveal-on-scroll');
-      revealObserver.observe(section);
-    });
+(() => {
+  const $ = (q, scope = document) => scope.querySelector(q);
+  const all = (q, scope = document) => [...scope.querySelectorAll(q)];
+  const reduce = () => document.documentElement.classList.contains('still');
+  const nav = $('#navigation');
+  const menu = $('#menuToggle');
+  const topbar = $('#siteHeader');
+  const navLinks = all('a', nav);
+  const sections = navLinks.map(a => $(a.hash));
+  const mobile = matchMedia('(max-width: 899px)');
+  function toggleMenu(open) {
+    nav.classList.toggle('open', open);
+    menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
   }
-}
+  menu.addEventListener('click', () => toggleMenu(!nav.classList.contains('open')));
+  document.addEventListener('click', e => {
+    if (!menu.contains(e.target) && (!nav.contains(e.target) || e.target.closest('a'))) toggleMenu(false);
+  });
+  document.addEventListener('focusin', e => {
+    if (!topbar.contains(e.target)) toggleMenu(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) {
+      toggleMenu(false);
+      menu.focus();
+    }
+  });
+  mobile.addEventListener('change', () => toggleMenu(false));
+
+  let updating = false;
+  function highlight() {
+    const cut = topbar.offsetHeight + 24;
+    const active = sections.findLastIndex(section => section.getBoundingClientRect().top <= cut);
+    const inForm = $('#konsultasi').getBoundingClientRect().top <= cut;
+    navLinks.forEach((a, i) => {
+      if (i === active && !inForm) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+    topbar.classList.toggle('scrolled', window.scrollY > 5);
+    updating = false;
+  }
+  function updateNav() {
+    if (updating) return;
+    updating = true;
+    requestAnimationFrame(highlight);
+  }
+  window.addEventListener('scroll', updateNav, {passive:true});
+  window.addEventListener('resize', updateNav);
+  highlight();
+
+  const offerings = {
+    excel: ['Excel & analisis data', 'Kami bantu cek rumus, olah tabel, dan susun grafik atau dashboard. Kirim contoh data serta hasil yang ingin kamu tampilkan.'],
+    code: ['Pemrograman & coding', 'Bahas logika program, perbaiki error Python, atau kembangkan fitur web. Sertakan potongan kode dan pesan error jika ada.'],
+    accounting: ['Akuntansi & laporan keuangan', 'Mulai dari jurnal umum, buku besar, dan neraca saldo hingga pengecekan laporan. Siapkan data transaksi dan format dari dosen.'],
+    technical: ['Proyek teknik & politeknik', 'Kami bantu mengolah data eksperimen, memeriksa perhitungan, dan membahas simulasi dasar. Sertakan satuan dan ketentuan proyek.'],
+    paper: ['Makalah, laporan & persiapan ujian', 'Kami bantu menyusun kerangka, meninjau draf, dan merapikan format. Untuk persiapan ujian, kamu juga bisa membahas materi dan latihan soal.']
+  };
+  const choices = all('[data-service]');
+  const detail = $('#serviceDetail');
+  let selected;
+  function selectService(button) {
+    if (!button || button === selected) return;
+    const first = !selected;
+    selected = button;
+    choices.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    const [title, explanation] = offerings[button.dataset.service];
+    $('h3', detail).textContent = title;
+    $('p', detail).textContent = explanation;
+    detail.hidden = false;
+    if (!first) {
+      revealItems([$('.service-copy', detail)]);
+      detail.dispatchEvent(new CustomEvent('change3d', {detail:button.dataset.service}));
+    }
+    updateNav();
+  }
+  choices.forEach(b => b.addEventListener('click', () => {
+    selectService(b);
+    const bounds = detail.getBoundingClientRect();
+    if (bounds.bottom > window.innerHeight && bounds.top > window.innerHeight * .46) {
+      const offset = Math.min($('#layanan').getBoundingClientRect().top - topbar.offsetHeight,
+        bounds.top - window.innerHeight * .22);
+      if (offset > 0) window.scrollBy({top:offset});
+    }
+  }));
+  all('[data-open]').forEach(a=>a.addEventListener('click',()=>{
+    selectService(choices.find(b=>b.dataset.service===a.dataset.open));
+  }));
+  selectService(choices[0]);
+  $('#choose').addEventListener('click', () => {
+    if (selected) {
+      $('#orderService').value = selected.dataset.service;
+      $('#orderService').dispatchEvent(new Event('change'));
+    }
+  });
+
+  // Keep all portfolio images in the document so the filter and viewer share one source.
+  const works = all('.work');
+  const filters = all('[data-filter]');
+  const showAll = $('#showAll');
+  let filter = 'all';
+  let expanded = false;
+  function revealItems(items) {
+    if (reduce() || !Element.prototype.animate) return;
+    items.forEach((item, index) => item.animate(
+      [{opacity:.28,transform:'translateY(9px)'},{opacity:1,transform:'none'}],
+      {duration:330,delay:index * 41,easing:'cubic-bezier(.2,.7,.2,1)',fill:'backwards'}
+    ));
+  }
+  function displayWorks() {
+    const matched = works.filter(w => filter === 'all' || w.dataset.category === filter);
+    const shown = expanded ? matched : matched.slice(0,4);
+    works.forEach(w => w.hidden = !shown.includes(w));
+    filters.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === filter)));
+    showAll.hidden = matched.length <= 4;
+    showAll.setAttribute('aria-expanded', String(expanded));
+    $('span', showAll).textContent = expanded ? 'Tampilkan lebih sedikit' : 'Lihat semua karya';
+    $('#filterStatus').textContent = shown.length + ' dari ' + matched.length + ' pekerjaan ditampilkan.';
+    revealItems(expanded ? shown.slice(4) : shown);
+    updateNav();
+  }
+  filters.forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.filter === filter) return;
+    expanded = false;
+    filter = b.dataset.filter;
+    displayWorks();
+  }));
+  showAll.addEventListener('click', () => {
+    expanded = !expanded;
+    displayWorks();
+    if (expanded) works[4].focus({preventScroll:true});
+    else $('#pekerjaan').scrollIntoView({block:'start'});
+  });
+
+  const recordTabs = all('[data-record]');
+  const docs = all('.evidence');
+  recordTabs.forEach(tab => tab.addEventListener('click', () => {
+    if (tab.getAttribute('aria-pressed') === 'true') return;
+    recordTabs.forEach(t => t.setAttribute('aria-pressed', String(t === tab)));
+    docs.forEach(item => item.hidden = item.dataset.gallery !== tab.dataset.record);
+    $('#paymentNote').hidden = tab.dataset.record !== 'payment';
+    revealItems(docs.filter(item => !item.hidden));
+    updateNav();
+  }));
+
+  const viewer = $('#lightbox');
+  let prior = null;
+  let sequence = [];
+  let pos = 0;
+  function displayImage(index) {
+    pos = (index + sequence.length) % sequence.length;
+    const button = sequence[pos];
+    const img = $('img', button);
+    $('#lightboxTitle').textContent = button.dataset.title;
+    $('#lightboxImage').src = img.src;
+    $('#lightboxImage').alt = img.alt;
+    $('#lightboxDirect').href = img.src;
+    $('#position').textContent = (pos+1) + ' / ' + sequence.length;
+  }
+  all('[data-gallery]').forEach(button => button.addEventListener('click', () => {
+    prior = button;
+    const type = button.dataset.gallery;
+    sequence = type === 'work'
+      ? works.filter(w => filter === 'all' || w.dataset.category === filter)
+      : docs.filter(d => d.dataset.gallery === type);
+    displayImage(sequence.indexOf(button));
+    viewer.showModal();
+  }));
+  $('#lightboxClose').addEventListener('click', () => viewer.close());
+  $('#previous').addEventListener('click', () => displayImage(pos-1));
+  $('#next').addEventListener('click', () => displayImage(pos+1));
+  viewer.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') displayImage(pos+1);
+    if (e.key === 'ArrowLeft') displayImage(pos-1);
+  });
+  viewer.addEventListener('click', e => { if(e.target === viewer) viewer.close(); });
+  viewer.addEventListener('close', () => prior?.focus({preventScroll:true}));
+  let swipe;
+  const picture = $('.picture');
+  picture.addEventListener('touchstart', e => {
+    swipe = e.touches.length === 1 ? e.touches[0] : null;
+  }, {passive:true});
+  picture.addEventListener('touchend', e => {
+    if (!swipe) return;
+    const dx = e.changedTouches[0].clientX - swipe.clientX;
+    const dy = e.changedTouches[0].clientY - swipe.clientY;
+    if (Math.abs(dx)>52 && Math.abs(dx)>Math.abs(dy)*1.5) displayImage(pos - Math.sign(dx));
+    swipe = null;
+  }, {passive:true});
+
+  // The native GET form opens WhatsApp with just one formatted text field.
+  const form = $('#orderForm');
+  const name = $('#orderName');
+  const service = $('#orderService');
+  const info = $('#orderDetails');
+  const date = $('#orderDeadline');
+  const examples = {
+    excel: info.placeholder,
+    code: 'Misalnya, saya perlu bantuan mencari penyebab error pada program Python.',
+    accounting: 'Misalnya, saya ingin memeriksa selisih pada neraca saldo.',
+    technical: 'Misalnya, saya perlu bantuan menyusun tabel rencana produksi bulanan.',
+    paper: 'Misalnya, saya ingin merapikan daftar isi dan format laporan praktikum.',
+    other: 'Jelaskan tugas, format yang diminta, dan bagian yang perlu dibantu.'
+  };
+  service.addEventListener('change', () => {
+    info.placeholder = examples[service.value] || examples.other;
+  });
+  function today() {
+    const now = new Date();
+    date.min = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+  }
+  today();
+  date.addEventListener('focus', today);
+  [name, info].forEach(input => input.addEventListener('input', () => input.setCustomValidity('')));
+  form.addEventListener('submit', event => {
+    today();
+    name.setCustomValidity(name.value.trim() ? '' : 'Masukkan nama panggilanmu.');
+    info.setCustomValidity(info.value.trim().length >= 15 ? '' : 'Tuliskan sedikitnya 15 karakter tentang tugasmu.');
+    if (!form.reportValidity()) {
+      event.preventDefault();
+      return;
+    }
+    $('#messageBody').value = [
+      'Halo Joki Smart, saya ingin konsultasi tugas.', '',
+      'Nama: ' + name.value.trim(),
+      'Layanan: ' + service.selectedOptions[0].textContent,
+      'Tenggat: ' + (date.value ? date.value.split('-').reverse().join('/') : 'Belum ditentukan'),
+      '', 'Detail tugas:', info.value.trim(), '',
+      'Mohon info ketersediaan dan estimasi biaya. Terima kasih.'
+    ].join('\n');
+  });
+  $('#currentYear').textContent = new Date().getFullYear();
+})();
